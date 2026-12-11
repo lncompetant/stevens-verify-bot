@@ -14,7 +14,7 @@ public:
 
     bool isValidEmail(string email); 
     string generateCode();           
-    bool isAllDigits(string text);
+    bool isNumbers(string text);
     string toLower(string text); //VScode was giving me issues with standard library functions, so I wrote my own toLower function, so I made my own
                                 //so I made my own toLower function
 };

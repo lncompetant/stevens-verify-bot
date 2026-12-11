@@ -11,7 +11,11 @@ UserRegistry::UserRegistry(string path) {
     count = 0;
 }
 
-int UserRegistry::findByDiscordId(string discordId) { //returns index of user with ID
+User UserRegistry::getUser(int index) {
+    return users[index];
+}
+
+int UserRegistry::findByDiscordId(string discordId) { //returns index of first user with ID
     for (int i = 0; i < count; i++) {
         if (users[i].getDiscordId() == discordId) {
             return i;
@@ -20,7 +24,7 @@ int UserRegistry::findByDiscordId(string discordId) { //returns index of user wi
     return -1;
 }
 
-int UserRegistry::findByDiscordAndGuild(string discordId, string guildId) { //returns index of user with ID and server, -1 if not found
+int UserRegistry::findByDiscordAndGuild(string discordId, string guildId) { //returns index of user with ID and server
     for (int i = 0; i < count; i++) {
         if (users[i].getDiscordId() == discordId && users[i].getGuildId() == guildId) {
             return i;
@@ -29,18 +33,8 @@ int UserRegistry::findByDiscordAndGuild(string discordId, string guildId) { //re
     return -1;
 }
 
-User UserRegistry::getUser(int index) {
-    return users[index];
-}
-
-bool UserRegistry::addUser(User newUser) {
-    if (!newUser.isValid()) {
-        return false;
-    }
-    if (findByDiscordAndGuild(newUser.getDiscordId(), newUser.getGuildId()) != -1) {
-        return false;  //account is already verified in server
-    }
-    if (count >= MAX_USERS) {
+bool UserRegistry::addToArray(User newUser) {
+    if (!newUser.isValid() || findByDiscordAndGuild(newUser.getDiscordId(), newUser.getGuildId()) != -1 || count >= MAX_USERS) {
         return false;
     }
     users[count] = newUser;
@@ -48,44 +42,14 @@ bool UserRegistry::addUser(User newUser) {
     return true;
 }
 
-// Checks the inputs, adds the user, and saves the new row to the CSV file.
-// Returns "ADDED", "EXISTS", or "ERROR: <reason>".
-string UserRegistry::addNewUser(string discordId, string guildId, string email) {
-    if (!validator.isAllDigits(discordId)) {
-        return "ERROR: Discord ID must be digits only";
-    }
-    if (!validator.isAllDigits(guildId)) {
-        return "ERROR: server ID must be digits only";
-    }
-    if (!validator.isValidEmail(email)) {
-        return "ERROR: not a valid @stevens.edu email";
-    }
-    if (findByDiscordAndGuild(discordId, guildId) != -1) {
-        return "EXISTS";
-    }
-    if (count >= MAX_USERS) {
-        return "ERROR: registry is full";
-    }
-
-    string now = to_string(time(0));  // current time in seconds since 1970
-    User newUser(discordId, guildId, validator.toLower(email), now);
-
-    addUser(newUser);
-    if (!appendToCsv(newUser)) {
-        return "ERROR: could not write to the CSV file";
-    }
-    return "ADDED";
-}
-
 int UserRegistry::removeUser(string discordId) {
     int removed = 0;
-    int write = 0;  // where the next kept user goes
-
+    int write = 0;
     for (int read = 0; read < count; read++) {
         if (users[read].getDiscordId() == discordId) {
-            removed++;  // skip this one
+            removed++;
         } else {
-            users[write] = users[read];  // shift it down over any gap
+            users[write] = users[read];
             write++;
         }
     }
@@ -93,63 +57,56 @@ int UserRegistry::removeUser(string discordId) {
     return removed;
 }
 
-
-// ---------- CSV file ----------
-void UserRegistry::loadFromCsv() {
-    count = 0;  // start fresh so loading twice never makes duplicates
-
+void UserRegistry::addArrayFromCsv() {
+    count = 0;
     ifstream inFile(csvPath);
     if (!inFile.is_open()) {
-        return;  // no file yet means nobody is verified yet
+        return;
     }
-
     string line;
     while (getline(inFile, line)) {
-        // Files saved on Windows end lines with an extra '\r'
         if (line.size() > 0 && line[line.size() - 1] == '\r') {
             line.pop_back();
         }
         if (line == "" || line.substr(0, 10) == "discord_id") {
-            continue;  // skip blank lines and the header row
+            continue;
         }
-
         User u;
         if (u.setFromCsvRow(line)) {
-            addUser(u);  // skips duplicates and stops adding if full
+            addToArray(u);
         }
     }
     inFile.close();
 }
 
-bool UserRegistry::saveToCsv() {
-    ofstream outFile(csvPath);  // this overwrites the file
+bool UserRegistry::overwriteCsv() {
+    ofstream outFile(csvPath);
     if (!outFile.is_open()) {
         return false;
     }
 
     outFile << CSV_HEADER << endl;
     for (int i = 0; i < count; i++) {
-        outFile << users[i].toCsvRow() << endl;
+        outFile << users[i].makeCsvRow() << endl;
     }
     outFile.close();
     return true;
 }
 
 bool UserRegistry::appendToCsv(User newUser) {
-    // If the file is missing or empty, we need to write the header row first
     ifstream checkFile(csvPath);
     string firstLine;
     bool needHeader = !getline(checkFile, firstLine);
     checkFile.close();
 
-    ofstream outFile(csvPath, ios::app);  // ios::app = add to the end
+    ofstream outFile(csvPath, ios::app);
     if (!outFile.is_open()) {
         return false;
     }
     if (needHeader) {
         outFile << CSV_HEADER << endl;
     }
-    outFile << newUser.toCsvRow() << endl;
+    outFile << newUser.makeCsvRow() << endl;
     outFile.close();
     return true;
 }
@@ -177,13 +134,38 @@ int UserRegistry::getUniqueEmailCount() {
     return unique;
 }
 
-// ---------- display ----------
-void UserRegistry::printAll() {
-    if (count == 0) {
-        cout << "No verified users yet." << endl;
-        return;
+string UserRegistry::registerUser(string discordId, string guildId, string email) {
+    if (!validator.isNumbers(discordId)) {
+        return "Error: Discord ID must be only numbers";
+    }
+    if (!validator.isNumbers(guildId)) {
+        return "Error: server ID must be numbers only";
+    }
+    if (!validator.isValidEmail(email)) {
+        return "Error: not a valid @stevens.edu email";
+    }
+    if (findByDiscordAndGuild(discordId, guildId) != -1) {
+        return "Error: user already verified on this server";
+    }
+    if (count >= MAX_USERS) {
+        return "Error: registry full";
     }
 
+    string currentTime = to_string(time(0));
+    User newUser(discordId, guildId, validator.toLower(email), currentTime);
+
+    addToArray(newUser);
+    if (!appendToCsv(newUser)) {
+        return "Error: could not write to the CSV file";
+    }
+    return "ADDED";
+}
+
+void UserRegistry::printAllUsers() {
+    if (count == 0) {
+        cout <<"No verified users" << endl;
+        return;
+    }
     cout << left << setw(20) << "Discord ID" << setw(20) << "Server ID"
          << setw(30) << "Email" << "Verified at" << endl;
     for (int i = 0; i < count; i++) {
@@ -192,55 +174,48 @@ void UserRegistry::printAll() {
              << setw(30) << users[i].getEmail()
              << users[i].getVerifiedAt() << endl;
     }
-    cout << count << " row(s)." << endl;
 }
 
 void UserRegistry::printByDiscordId(string discordId) {
     bool found = false;
     for (int i = 0; i < count; i++) {
         if (users[i].getDiscordId() == discordId) {
-            cout << "  server " << users[i].getGuildId() << " | " << users[i].getEmail()
-                 << " | " << users[i].getVerifiedAt() << endl;
+            cout <<"  server " << users[i].getGuildId() << " | " << users[i].getEmail()
+                 <<" | " << users[i].getVerifiedAt() << endl;
             found = true;
         }
     }
     if (!found) {
-        cout << "Not found." << endl;
+        cout << "Not found" << endl;
     }
 }
 
-// Uses two arrays side by side: one for server IDs, one for how many users each has.
 void UserRegistry::printCountPerServer() {
     if (count == 0) {
-        cout << "No verified users yet." << endl;
+        cout << "No verified users" << endl;
         return;
     }
-
     string guilds[MAX_USERS];
     int counts[MAX_USERS];
-    int unique = 0;  // how many different servers we have seen so far
-
+    int uniqueServers = 0;
     for (int i = 0; i < count; i++) {
         string guild = users[i].getGuildId();
-
         int found = -1;
-        for (int j = 0; j < unique; j++) {
+        for (int j = 0; j < uniqueServers; j++) {
             if (guilds[j] == guild) {
                 found = j;
                 break;
             }
         }
-
         if (found == -1) {
-            guilds[unique] = guild;
-            counts[unique] = 1;
-            unique++;
+            guilds[uniqueServers] = guild;
+            counts[uniqueServers] = 1;
+            uniqueServers++;
         } else {
             counts[found]++;
         }
     }
-
-    for (int j = 0; j < unique; j++) {
-        cout << "Server " << guilds[j] << ": " << counts[j] << " user(s)" << endl;
+    for (int j = 0; j < uniqueServers; j++) {
+        cout <<"Server " << guilds[j] << ": " << counts[j] << " users" << endl;
     }
 }

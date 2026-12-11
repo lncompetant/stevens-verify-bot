@@ -16,7 +16,7 @@ string Validator::toLower(string text) { //VScode was giving me issues with stan
     return text;
 }
 
-bool Validator::isAllDigits(string text) {
+bool Validator::isNumbers(string text) {
     int length = text.size();
     if (length == 0) { //if there is no text, then it is not all digits
         return false;

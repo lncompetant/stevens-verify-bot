@@ -2,12 +2,11 @@
 #define USERREGISTRY_H
 
 #include <string>
-
 #include "User.h"
 #include "Validator.h"
 using namespace std;
 
-const int MAX_USERS = 2000; //max users stored in the array
+const int MAX_USERS = 2000; //max users stored in the array, arbitrary just at 2000 for now
 
 class UserRegistry {
 private:
@@ -18,25 +17,19 @@ private:
 
 public:
     UserRegistry(string path);
-
-    // --- CSV file ---
-    void loadFromCsv();           // file -> array (a missing file means nobody yet)
-    bool saveToCsv();             // array -> file (rewrites the whole file)
-    bool appendToCsv(User newUser);  // adds one row to the end of the file
-
-    // --- array operations ---
-    bool addUser(User newUser);                   // false if already there or array is full
-    string addNewUser(string discordId, string guildId, string email);  // checks, adds, saves
-    int removeUser(string discordId);             // removes ALL rows for this ID
-    int findByDiscordId(string discordId);        // index, or -1 if not found
-    int findByDiscordAndGuild(string discordId, string guildId);  // index, or -1
     User getUser(int index);
-    int getUniqueEmailCount(); // how many unique emails are in the array
-
-    // --- display (used by the admin menu) ---
-    void printAll();
+    string registerUser(string discordId, string guildId, string email);
+    bool appendToCsv(User newUser);
+    bool addToArray(User newUser);
+    int getUniqueEmailCount();
+    int removeUser(string discordId);
+    int findByDiscordId(string discordId);
+    int findByDiscordAndGuild(string discordId, string guildId);
+    bool overwriteCsv();
+    void printAllUsers();
     void printByDiscordId(string discordId);
     void printCountPerServer();
+    void addArrayFromCsv();
 };
 
 #endif
