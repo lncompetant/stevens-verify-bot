@@ -16,7 +16,7 @@ string Validator::toLower(string text) {
     return text;
 }
 
-bool Validator::isAllDigits(string text) {
+bool Validator::isNumbers(string text) {
     int length = text.size();
     if (length == 0) {
         return false;
