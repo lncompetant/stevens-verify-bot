@@ -6,7 +6,7 @@ Validator::Validator() {
     allowedDomain = "stevens.edu";  // change this line to use another school
 }
 
-string Validator::toLower(string text) {
+string Validator::toLower(string text) { //VScode was giving me issues with standard library functions, so I wrote my own toLower function, so I made my own
     int length = text.size();
     for (int i = 0; i < length; i++) {
         if (text[i] >= 'A' && text[i] <= 'Z') {
@@ -18,25 +18,25 @@ string Validator::toLower(string text) {
 
 bool Validator::isAllDigits(string text) {
     int length = text.size();
-    if (length == 0) {
+    if (length == 0) { //if there is no text, then it is not all digits
         return false;
     }
     for (int i = 0; i < length; i++) {
-        if (text[i] < '0' || text[i] > '9') {
+        if (text[i] < '0' || text[i] > '9') { //if it is not between 0 and 9, it's not a number
             return false;
         }
     }
     return true;
 }
 
-bool Validator::isValidEmail(string email) {
-    if (email.size() == 0 || email.size() > 100) {
+bool Validator::isValidEmail(string email) { 
+    if (email.size() == 0 || email.size() > 100) { //checks for empty or egregiously long emails
         return false;
     }
 
     string lower = toLower(email);
 
-    // There must be exactly one '@', with something before it
+    //There must be exactly one '@', with something before it
     int at = lower.find('@');
     if (at == -1 || at == 0) {
         return false;
@@ -46,14 +46,14 @@ bool Validator::isValidEmail(string email) {
         return false;
     }
 
-    // Everything after the '@' must be exactly "stevens.edu".
-    // (This rejects name@evilstevens.edu and name@stevens.edu.evil.com)
+    //Everything after the '@' must be exactly "stevens.edu".
+    //(This rejects name@evilstevens.edu and name@stevens.edu.evil.com)
     string domain = lower.substr(at + 1);
     if (domain != allowedDomain) {
         return false;
     }
 
-    // Before the '@', only letters, digits and . _ % + - are allowed
+    //Before the '@', only letters, digits and . _ % + - are allowed
     for (int i = 0; i < at; i++) {
         char c = lower[i];
         bool ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
@@ -66,7 +66,7 @@ bool Validator::isValidEmail(string email) {
 }
 
 string Validator::generateCode() {
-    // random_device gives unpredictable numbers (better than rand() for a security code)
+    //random_device gives unpredictable numbers (better than rand() for a security code)
     random_device device;
     int number = device() % 1000000;  // 0 to 999999
 
