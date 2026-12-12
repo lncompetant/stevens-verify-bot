@@ -86,7 +86,7 @@ void runAdminMenu() { //does actions to csv stated in the prints of the function
                 break;
 
             case '0':
-                running = false;
+                running = false;    
                 break;
 
             default:

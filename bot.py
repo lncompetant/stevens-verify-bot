@@ -98,7 +98,7 @@ async def run_verifier(*args: str) -> str:
 
 
 async def cpp_validate_email(email: str) -> bool:
-    return await run_verifier("validate-email", email) == "OK"
+    return await run_verifier("validate-email", email) == "VALID"
 
 
 async def cpp_generate_code() -> str:
