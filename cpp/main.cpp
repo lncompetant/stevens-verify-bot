@@ -95,7 +95,7 @@ void runAdminMenu() { //does actions to csv stated in the prints of the function
         }
     }
 }
-
+//AI GENERATED SECTION
 int main(int argc, char* argv[]) {
     if (argc == 1) {
         runAdminMenu();

@@ -14,9 +14,7 @@ Python bot (Discord + email) that calls a C++ program (users, CSV file, validati
 4. `python bot.py`
 5. In your #verify channel, run `/setup_verify`
 
-Never share or upload your `.env` file.
+Brayden Nguyen, Recitation RI: Made User.cpp, User.h, and some parts of main.cpp
+Joseph Murdock, Recitation RK, : Made UserRegistry.h, UserRegistry.cpp, Validator.h, and Validator.cpp
 
-## Files
-- `bot.py`            Discord bot, sends the email code, calls the C++ program
-- `cpp/`              C++ source: User, UserRegistry, Validator, main
-- `verified_users.csv` is created automatically in the folder you run from
+AI wrote all the python code and some parts of main.cpp
