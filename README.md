@@ -18,3 +18,6 @@ Brayden Nguyen, Recitation RI: Made User.cpp, User.h, and some parts of main.cpp
 Joseph Murdock, Recitation RK, : Made UserRegistry.h, UserRegistry.cpp, Validator.h, and Validator.cpp
 
 AI wrote all the python code and some parts of main.cpp
+
+IF YOU ARE A TA AND WANT TO RUN THIS BOT TO TEST, PLEASE EMAIL BNGUYEN7@STEVENS.EDU FOR THE ENV FILE SINCE IT CONTAINS SENSITIVE INFO.
+ALSO EMAIL FOR AN INVITE TO THE TEST DISCORD THAT WE USED THIS BOT IN.
