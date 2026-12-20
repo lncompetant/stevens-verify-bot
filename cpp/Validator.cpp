@@ -1,9 +1,29 @@
 #include "Validator.h"
 
+#include <cstdlib>
 #include <random>
 
 Validator::Validator() {
     allowedDomain = "stevens.edu";  // change this line to use another school
+
+    //ALUMNI_EMAIL_DOMAINS is a comma separated list, e.g. "alumni.stevens.edu,example.org".
+    //The Python bot reads the same variable from .env, so both sides agree.
+    const char* extra = getenv("ALUMNI_EMAIL_DOMAINS");
+    if (extra != nullptr) {
+        string list = toLower(string(extra)) + ",";
+        string current = "";
+        int length = list.size();
+        for (int i = 0; i < length; i++) {
+            if (list[i] == ',') {
+                if (current != "") {
+                    extraDomains.push_back(current);
+                }
+                current = "";
+            } else if (list[i] != ' ') { //spaces around commas are ignored
+                current = current + list[i];
+            }
+        }
+    }
 }
 
 string Validator::toLower(string text) { //VScode was giving me issues with standard library functions, so I wrote my own toLower function, so I made my own
@@ -29,6 +49,19 @@ bool Validator::isNumbers(string text) {
     return true;
 }
 
+bool Validator::isAllowedDomain(string domain) {
+    if (domain == allowedDomain) {
+        return true;
+    }
+    int count = extraDomains.size();
+    for (int i = 0; i < count; i++) {
+        if (domain == extraDomains[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool Validator::isValidEmail(string email) { 
     if (email.size() == 0 || email.size() > 100) { //checks for empty or egregiously long emails
         return false;
@@ -46,10 +79,10 @@ bool Validator::isValidEmail(string email) {
         return false;
     }
 
-    //Everything after the '@' must be exactly "stevens.edu".
+    //Everything after the '@' must be exactly an allowed domain.
     //(This rejects name@evilstevens.edu and name@stevens.edu.evil.com)
     string domain = lower.substr(at + 1);
-    if (domain != allowedDomain) {
+    if (!isAllowedDomain(domain)) {
         return false;
     }
 

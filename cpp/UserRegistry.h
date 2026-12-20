@@ -23,6 +23,8 @@ public:
     bool addToArray(User newUser);
     int getUniqueEmailCount();
     int removeUser(string discordId);
+    int removeUserFromServer(string discordId, string guildId);
+    void printCsvRows();
     int findByDiscordId(string discordId);
     int findByDiscordAndGuild(string discordId, string guildId);
     bool overwriteCsv();

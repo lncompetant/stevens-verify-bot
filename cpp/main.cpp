@@ -94,8 +94,7 @@ void runAdminMenu() { //does actions to csv stated in the prints of the function
                 break;
         }
     }
-}
-//AI GENERATED SECTION
+}//AI GENERATED SECTION
 int main(int argc, char* argv[]) {
     if (argc == 1) {
         runAdminMenu();
@@ -149,11 +148,52 @@ int main(int argc, char* argv[]) {
         registry.addArrayFromCsv();
 
         string result = registry.registerUser(discordId, guildId, email);
-        if (result.substr(0, 5) == "ERROR") {
-            cerr << result << endl;
+        if (result == "ADDED") {
+            cout <<"ADDED" << endl;
+            return 0;
+        }
+        if (result.find("already verified") != string::npos) { //this user + server is already in the csv
+            cout <<"EXISTS" << endl;
+            return 0;
+        }
+        cerr << result << endl;
+        return 1;
+    }
+
+    if (command == "remove" && (argc == 3 || argc == 4)) {
+        string discordId = argv[2];
+        if (!validator.isNumbers(discordId)) {
+            cerr <<"Discord ID must be numbers only" << endl;
             return 1;
         }
-        cout << result << endl;
+
+        UserRegistry registry(CSV_FILE);
+        registry.addArrayFromCsv();
+
+        int removed = 0;
+        if (argc == 4) { //remove from one server only
+            string guildId = argv[3];
+            if (!validator.isNumbers(guildId)) {
+                cerr <<"Server ID must be numbers only" << endl;
+                return 1;
+            }
+            removed = registry.removeUserFromServer(discordId, guildId);
+        } else { //remove from every server
+            removed = registry.removeUser(discordId);
+        }
+
+        if (removed > 0 && !registry.overwriteCsv()) {
+            cerr <<"Could not write to the CSV file" << endl;
+            return 1;
+        }
+        cout <<"REMOVED " << removed << endl;
+        return 0;
+    }
+
+    if (command == "rows" && argc == 2) {
+        UserRegistry registry(CSV_FILE);
+        registry.addArrayFromCsv();
+        registry.printCsvRows();
         return 0;
     }
 
@@ -162,6 +202,8 @@ int main(int argc, char* argv[]) {
     cerr <<"  verifier generate-code" << endl;
     cerr <<"  verifier check <discord_id>" << endl;
     cerr <<"  verifier add <discord_id> <guild_id> <email>" << endl;
+    cerr <<"  verifier remove <discord_id> [guild_id]" << endl;
+    cerr <<"  verifier rows" << endl;
     cerr <<"  verifier (admin menu)" << endl;
     return 2;
 }

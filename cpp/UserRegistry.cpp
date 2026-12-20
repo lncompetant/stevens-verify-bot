@@ -219,3 +219,23 @@ void UserRegistry::printCountPerServer() {
         cout <<"Server " << guilds[j] << ": " << counts[j] << " users" << endl;
     }
 }
+int UserRegistry::removeUserFromServer(string discordId, string guildId) { //removes one server's record only
+    int removed = 0;
+    int write = 0;
+    for (int read = 0; read < count; read++) {
+        if (users[read].getDiscordId() == discordId && users[read].getGuildId() == guildId) {
+            removed++;
+        } else {
+            users[write] = users[read];
+            write++;
+        }
+    }
+    count = write;
+    return removed;
+}
+
+void UserRegistry::printCsvRows() { //one csv row per line, no header (the Python bot reads this)
+    for (int i = 0; i < count; i++) {
+        cout << users[i].makeCsvRow() << endl;
+    }
+}
